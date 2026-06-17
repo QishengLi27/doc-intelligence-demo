@@ -1,8 +1,10 @@
 # Document Intelligence Demo — Pinned Dependencies
 # Install: pip install -r requirements.txt
 
-# PDF Parsing (choose one — MinerU for Chinese, PyMuPDF as lightweight fallback)
+# PDF Parsing (Strategy Pattern — helps select the right one)
 magic-pdf>=0.10.0          # MinerU CLI (best Chinese PDF parsing, tables, reading order)
+unstructured>=0.15.0       # Unstructured.io (typed document element partitioning)
+# PyMuPDF is bundled with magic-pdf
 
 # RAG Ingestion
 llama-index>=0.12.0       # SentenceWindowNodeParser + IngestionPipeline

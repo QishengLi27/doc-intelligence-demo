@@ -25,7 +25,7 @@ from pathlib import Path
 # Add project root to path
 sys.path.insert(0, str(Path(__file__).parent))
 
-from src.parsing import parse_pdf
+from src.parsing import get_parser_router  # Strategy Pattern — add parsers in src/parsing/parsers/
 from src.ingestion import ingest_markdown, chunk_section
 from src.extraction import extract_entities, ExtractedEntities
 from src.reasoning import reason
@@ -44,7 +44,8 @@ def main(pdf_path: str) -> None:
     print(f"  {'█'*60}")
 
     # Stage 1: PDF → Structured Markdown
-    markdown_text = parse_pdf(pdf_path)
+    router = get_parser_router()
+    markdown_text = router.parse(pdf_path)
 
     # Save intermediate output
     output_dir = Path("output")
