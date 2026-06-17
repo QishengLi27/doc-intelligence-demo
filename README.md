@@ -52,12 +52,12 @@ $ python demo.py sample/contract.pdf
 ```
 PDF (with tables + images)
     │
-    ▼ Stage 1: parsing.py
+    ▼ Stage 1: src/parsing/ (Strategy Pattern)
 ┌──────────────────────────────────────┐
-│ MinerU — Layout-Preserving Parsing   │
-│ → Structured Markdown                │
-│   Tables preserved, reading order OK │
-│   Fallback: PyMuPDF                  │
+│ PDF Parser — Strategy Pattern        │
+│ → MinerU → Unstructured → PyMuPDF   │
+│   Priority chain with auto-fallback  │
+│   Add parser = implement ABC         │
 └──────────────────────────────────────┘
     │
     ▼ Stage 2: ingestion.py
@@ -95,7 +95,7 @@ PDF (with tables + images)
 
 | Decision | Why |
 |----------|-----|
-| **MinerU over Marker** | Best Chinese PDF support. Preserves table structure and reading order. Same parser works for English. |
+| **Strategy Pattern for PDF parsing** | Extensible by design. Default chain: MinerU (Chinese tables) → Unstructured (typed elements) → PyMuPDF (universal fallback). Add a parser = implement 3 methods, register in one line. |
 | **CoT prompting per section type** | Different extraction strategies for parties vs payment terms vs legal clauses. Each section knows what to look for. |
 | **Evidence citations on every entity** | Every extracted field includes the source sentence. Auditable — the user can verify against the original document. |
 | **5 pre-built reasoning queries** | No user input needed for the demo. Each query demonstrates a different reasoning pattern. |
@@ -106,7 +106,7 @@ PDF (with tables + images)
 
 | Capability | Evidence in the code |
 |-----------|---------------------|
-| Complex document parsing | `parsing.py` — MinerU preserves tables, headings, reading order |
+| Complex document parsing | `src/parsing/` — Strategy Pattern, MinerU + Unstructured + PyMuPDF chain |
 | Layout restoration | `output/contract_markdown.md` — side-by-side with original PDF |
 | Key information extraction | `extraction.py` — CoT prompts per section type, structured JSON output |
 | Semantic reasoning | `reasoning.py` — 5 queries: obligations, risks, conflicts, lifecycle, party roles |
@@ -159,7 +159,16 @@ doc-intelligence-demo/
 ├── .gitignore
 ├── demo.py                    # One-command orchestrator
 ├── src/
-│   ├── parsing.py             # Stage 1: PDF → Markdown
+│   ├── parsing/               # Stage 1: PDF → Markdown (Strategy Pattern)
+│   │   ├── __init__.py         #   Public API + factory
+│   │   ├── strategy.py         #   ParserStrategy ABC + exceptions
+│   │   ├── router.py           #   ParserRouter (priority chain + fallback)
+│   │   ├── detectors.py        #   LanguageDetector
+│   │   ├── utils.py            #   Shared utilities
+│   │   └── parsers/
+│   │       ├── mineru.py       #   MinerUParser (Chinese-optimized)
+│   │       ├── unstructured.py #   UnstructuredParser (typed elements)
+│   │       └── pymupdf.py      #   PyMuPDFParser (universal fallback)
 │   ├── ingestion.py           # Stage 2: Markdown → Chunks
 │   ├── extraction.py          # Stage 3: Chunks → Entities (CoT)
 │   ├── reasoning.py           # Stage 4: Entities → Reasoning
@@ -170,6 +179,35 @@ doc-intelligence-demo/
 │   └── generate_samples.py    # Generate sample PDFs
 └── output/                    # Generated output (gitignored)
 ```
+
+---
+
+## Extending — Add a New PDF Parser
+
+The `src/parsing/` package uses the **Strategy Pattern**. Adding a new parser takes 3 steps:
+
+```python
+# 1. Create src/parsing/parsers/myparser.py
+from src.parsing.strategy import ParserStrategy
+
+class MyParser(ParserStrategy):
+    name = "MyParser"
+
+    def supports(self, filepath: str) -> bool:
+        return True  # Your logic: check file type, language, etc.
+
+    def parse(self, filepath: str) -> str:
+        ...  # Your parsing logic — return Markdown string
+
+# 2. Register in src/parsing/parsers/__init__.py
+from src.parsing.parsers.myparser import MyParser
+
+# 3. Add to the default chain in src/parsing/__init__.py
+def get_parser_router():
+    return ParserRouter([MyParser(), MinerUParser(), PyMuPDFParser()])
+```
+
+The `ParserRouter` handles priority ordering, `supports()` filtering, and automatic fallback on failure. Your parser just needs to implement 3 methods.
 
 ---
 
