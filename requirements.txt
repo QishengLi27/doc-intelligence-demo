@@ -1,0 +1,20 @@
+# Document Intelligence Demo — Pinned Dependencies
+# Install: pip install -r requirements.txt
+
+# PDF Parsing (choose one — MinerU for Chinese, PyMuPDF as lightweight fallback)
+magic-pdf>=0.10.0          # MinerU CLI (best Chinese PDF parsing, tables, reading order)
+
+# RAG Ingestion
+llama-index>=0.12.0       # SentenceWindowNodeParser + IngestionPipeline
+
+# LLM (OpenAI-compatible API — supports DeepSeek, GLM, OpenAI)
+openai>=1.0
+
+# Display
+rich>=13.0                # Beautiful terminal output
+
+# Data Models
+pydantic>=2.0
+
+# PDF Generation (for sample PDFs)
+reportlab>=4.0
