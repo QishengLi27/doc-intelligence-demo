@@ -1,13 +1,11 @@
 # Document Intelligence Demo — Pinned Dependencies
 # Install: pip install -r requirements.txt
 
-# PDF Parsing (Strategy Pattern — helps select the right one)
+# PDF Parsing (Strategy Pattern — priority: RapidOCR → MinerU → Unstructured → PyMuPDF)
+rapidocr>=3.9.0            # ONNX OCR engine (Chinese + English, handles scanned PDFs)
 magic-pdf>=0.10.0          # MinerU CLI (best Chinese PDF parsing, tables, reading order)
 unstructured>=0.15.0       # Unstructured.io (typed document element partitioning)
 # PyMuPDF is bundled with magic-pdf
-
-# RAG Ingestion
-llama-index>=0.12.0       # SentenceWindowNodeParser + IngestionPipeline
 
 # Dependency constraints (avoid source builds on macOS x86_64)
 numba==0.62.1             # Last numba/llvmlite pair with macOS x86_64 wheels

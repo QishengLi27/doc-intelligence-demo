@@ -12,7 +12,7 @@ To add a parser:
     4. Add to the default parser list in get_parser_router() below
 """
 
-from src.parsing.parsers import MinerUParser, PyMuPDFParser, UnstructuredParser
+from src.parsing.parsers import MinerUParser, PyMuPDFParser, RapidOCRParser, UnstructuredParser
 from src.parsing.router import ParserRouter
 from src.parsing.strategy import (
     NoParserFoundError,
@@ -47,6 +47,7 @@ def get_parser_router(
     """
     if parsers is None:
         parsers = [
+            RapidOCRParser(),
             MinerUParser(),
             UnstructuredParser(),
             PyMuPDFParser(),

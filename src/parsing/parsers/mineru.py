@@ -1,6 +1,8 @@
 """src/parsing/parsers/mineru.py — MinerU (magic-pdf) parser."""
 
+import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 from src.parsing.strategy import (
@@ -26,13 +28,33 @@ class MinerUParser(ParserStrategy):
     def supports(self, filepath: str) -> bool:
         return True  # Primary parser — handles both Chinese and English
 
+    @staticmethod
+    def _find_magic_pdf_cli() -> str:
+        """Locate the magic-pdf executable.
+
+        When the demo is run as ``venv/bin/python demo.py`` the venv bin
+        directory is not necessarily on PATH. We therefore look next to the
+        current Python interpreter first.
+        """
+        venv_candidate = Path(sys.executable).parent / "magic-pdf"
+        if venv_candidate.exists():
+            return str(venv_candidate)
+
+        system_candidate = shutil.which("magic-pdf")
+        if system_candidate:
+            return system_candidate
+
+        raise FileNotFoundError("magic-pdf")
+
     def parse(self, filepath: str) -> str:
         output_dir = Path(filepath).parent.parent / "output"
         output_dir.mkdir(exist_ok=True)
 
+        magic_pdf = self._find_magic_pdf_cli()
+
         try:
             result = subprocess.run(
-                ["magic-pdf", "-p", filepath, "-o", str(output_dir)],
+                [magic_pdf, "-p", filepath, "-o", str(output_dir)],
                 capture_output=True, text=True, timeout=self._TIMEOUT_SECONDS,
             )
         except FileNotFoundError:
